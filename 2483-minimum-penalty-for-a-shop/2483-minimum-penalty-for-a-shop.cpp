@@ -2,27 +2,24 @@ class Solution {
 public:
     int bestClosingTime(string customers) {
         int n=customers.size();
-        int penalty[n+1];
-        int non=0;
+        int pre[n+1];// no. of N before kth hour
+        int suf[n+1];//no. of Y after and including kth hour
+        pre[0]=0;
+        for(int i=0;i<n;i++){
+            pre[i+1]=pre[i]+((customers[i]=='N')? 1:0);
+        }
+        suf[n]=0;
+        for(int i=n-1;i>=0;i--){
+            suf[i]=suf[i+1]+((customers[i]=='Y')? 1:0);
+        }
+        int minPen=INT_MAX;
         for(int i=0;i<=n;i++){
-            penalty[i]=non;
-            if(customers[i]=='N') non++; 
+            pre[i] += suf[i];
+            minPen = min(minPen,pre[i]);
         }
-        int noy=1;
-        for(int i=n;i>=0;i--){
-            if(customers[i]=='Y') noy++;
-            penalty[i]=penalty[i]+noy;
-            
-        }
-        int minidx=0;
-        int m=penalty[0];
         for(int i=0;i<=n;i++){
-            if(m>penalty[i]){
-               m=penalty[i];
-               minidx=i;
-            }
+            if(pre[i]==minPen) return i;
         }
-
-        return minidx;
+      return n;
     }
 };
